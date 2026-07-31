@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>باقة الورد التفاعلية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-rose: #d62246;
+            --secondary-rose: #f85f73;
+            --leaf-green: #2d5a27;
+            --paper-color: #ebd1be;
+            --bg-gradient: linear-gradient(135deg, #fff0f2 0%, #ffd1d7 100%);
+            --shadow-premium: 0 15px 35px rgba(214, 34, 70, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-x: hidden;
+            position: relative;
+            padding: 15px;
+        }
+
+        #petalsCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+      
+        header {
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            z-index: 10;
+        }
+
+        header h1 {
+            color: var(--primary-rose);
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        header p {
+            color: #7d3c45;
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        
+
+        .bouquet-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: var(--shadow-premium);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bouquet-scene {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            overflow: hidden;
+            border-radius: 18px;
+            background: linear-gradient(to bottom, #fff5f6 0%, #ffe3e7 100%);
+            box-shadow: inset 0 0 20px rgba(214, 34, 70, 0.05);
+        }
+
+        .bouquet-wrapper-paper {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 220px;
+            height: 260px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .ribbon-bow {
+            position: absolute;
+            bottom: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 40px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .roses-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        .rose-item {
+            position: absolute;
+            width: 68px;
+            height: 68px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        
+        .rose-item:hover {
+            transform: scale(1.2) rotate(8deg);
+            filter: drop-shadow(0 8px 15px rgba(214, 34, 70, 0.4));
+            z-index: 40 !important;
+        }
+
+
+        .rose-svg-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .rose-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+            z-index: 10;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+        }
+
+        .rose-item.read {
+            filter: grayscale(20%) brightness(0.9);
+        }
+
+        .rose-item.read .rose-svg-wrapper::after {
+            content: '✓';
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            background: #27ae60;
+            color: white;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            font-size: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 12;
+        }
+
+        .love-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(43, 8, 12, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .love-modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .love-card-modal {
+            background: white;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 420px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transform: translateY(30px) scale(0.9);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            border-top: 6px solid var(--primary-rose);
+        }
+
+        .love-modal-overlay.active .love-card-modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .love-card-icon {
+            font-size: 2.2rem;
+            color: var(--secondary-rose);
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .love-card-modal p {
+            font-size: 1.15rem;
+            color: #4a151b;
+            line-height: 1.8;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .close-card-btn {
+            background: linear-gradient(135deg, var(--primary-rose) 0%, var(--secondary-rose) 100%);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(214, 34, 70, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .close-card-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(214, 34, 70, 0.45);
+        }
+
+      
+        .footer-hint {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #9c5c64;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .click-sparkle-heart {
+            position: absolute;
+            color: var(--secondary-rose);
+            font-size: 1.2rem;
+            pointer-events: none;
+            z-index: 999;
+            animation: sparkleUp 1s forwards ease-out;
+        }
+
+     
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes sparkleUp {
+            0% { transform: translate(-50%, -50%) scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -100px) scale(1.5) rotate(45deg); opacity: 0; }
+        }
+
+        /* توافق الشاشات والهواتف الذكية */
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.5rem; }
+            header p { font-size: 0.85rem; }
+            .bouquet-card { padding: 12px; }
+            .bouquet-scene { height: 420px; }
+            .rose-item { width: 58px; height: 58px; }
+            .bouquet-wrapper-paper { width: 190px; height: 230px; }
+            .ribbon-bow { bottom: 90px; width: 60px; height: 35px; }
+        }
+    </style>
+</head>
+<body>
+<canvas id="petalsCanvas"></canvas>
+
+   
+    <header>
+        <h1>المفروض باقة ورد  🌹</h1>
+        <p>اضغطي على كل ورده واعذريني عالقصور م قدرت اخلي الباقه واقعي بزياده </p>
+    </header>
+
+
+    <main class="bouquet-card">
+        <div class="bouquet-scene">
+            
+            <svg class="bouquet-wrapper-paper" viewBox="0 0 200 240">
+                <defs>
+                  
+                    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ebd1be" />
+                        <stop offset="50%" stop-color="#dbbfa9" />
+                        <stop offset="100%" stop-color="#bd9f86" />
+                    </linearGradient>
+                    <linearGradient id="paperFoldGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#f5dfce" />
+                        <stop offset="100%" stop-color="#ab8e77" />
+                    </linearGradient>
+                    <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#1b3f17" />
+                        <stop offset="100%" stop-color="#2d5a27" />
+                    </linearGradient>
+                </defs>
+                <path d="M90 170 L80 240 M100 170 L100 240 M110 170 L120 240" stroke="url(#stemGrad)" stroke-width="6" stroke-linecap="round"/>
+                <path d="M10 50 L190 50 L140 210 L60 210 Z" fill="url(#paperGrad)" filter="drop-shadow(0 10px 10px rgba(0,0,0,0.1))" />
+                <path d="M10 50 L100 210 L60 210 Z" fill="url(#paperFoldGrad)" opacity="0.85" />
+                <path d="M190 50 L100 210 L140 210 Z" fill="url(#paperFoldGrad)" opacity="0.95" />
+            </svg>
+
+            <svg class="ribbon-bow" viewBox="0 0 100 60">
+                <defs>
+                    <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ff3860" />
+                        <stop offset="100%" stop-color="#a30f2d" />
+                    </linearGradient>
+                </defs>
+                <path d="M50 25 C30 10, 10 15, 25 35 C35 45, 45 35, 50 25 Z" fill="url(#ribbonGrad)" />
+                <path d="M50 25 C70 10, 90 15, 75 35 C65 45, 55 35, 50 25 Z" fill="url(#ribbonGrad)" />
+                <circle cx="50" cy="27" r="7" fill="#80031c" />
+                <path d="M48 28 L30 55 C28 58, 35 58, 40 52 L48 32 Z" fill="url(#ribbonGrad)" />
+                <path d="M52 28 L70 55 C72 58, 65 58, 60 52 L52 32 Z" fill="url(#ribbonGrad)" />
+            </svg>
+
+            <div class="roses-container" id="rosesContainer"></div>
+
+        </div>
+
+        <div class="footer-hint">
+            <i class="fa-solid fa-hand-pointer"></i>
+            <span>اضغطي عالورود يابعدي انتي...</span>
+        </div>
+    </main>
+
+    <div class="love-modal-overlay" id="loveModal" onclick="closeOnOverlay(event)">
+        <div class="love-card-modal">
+            <div class="love-card-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <p id="messageContent">كلام الحب يظهر هنا بكل دفء...</p>
+            <button class="close-card-btn" onclick="closeModal()">باقي م خلصنا </button>
+        </div>
+    </div>
+
+    <script>
+        const loveMessages = [
+            "كأن الله جمع جمال الكون وصبه في عيونك الجميله",
+            "اشوف في عيونك جمال الدنيا كله وضحكتك هي الي ترد لي الروح وتنسيني كل التعب",
+            "انتي الامان لقلبي وانتي السكن الدافي في كل اوقاتي الصعبه والسهله",
+            "دايما افكر فيك وفكل لحظه حلوه عشتها معك واقول بنفسي يارب احفظ لي هالنعمه العظيمه",
+            "لو سالوني عن معزتك بقلبي بقول لهم هي اغلى م املك ",
+            "انتي الامان لروحي وانتي الملجا الدافي في كل اوقاتي",
+            "صرت اشوفك بكل مكان وارسم طيفك بكل زوايا يومي لانك سكنتي قلبي وعقلي",
+            "عيونك فيها جمال يخليني انسى كل هموم الدنيا وتعبها",
+            "كل عام وانتي بخير يا اغلى ناسي ويا اجمل ما حصل لي بهالدنيا ربي يحفظك لي طول العمر",
+            "كل عام وانتي بقلبي تكبرين وغلاك بصدري يزيد يارب يديمك لي بكل سنيني الجايه",
+            "لو بيدي اهديك عمري كله فوق هالورد يا اغلى بشر",
+            "بقلبي حب لك ما تشيله الارض ولا تسعه السما انتي حبيبي وصديقتي وكل دنيتي",
+            "يا اجمل صدف الحياه واطهرها كل عام وانتي بخير يا وجه الفرح ونور دنيتي",
+            "كل عام وانتي النجمه الوحيده الي تضوي عتمة دنيتي وتخليني دايم مبسوط",
+            "ما يمر يوم الا وانا اشتاق لك وافكر فيك وبكل لحظه معاك",
+            "انتي لي وطن وراحه وحياه كامله اعيشها بكل تفاصيلها",
+            "كل لحظه تمر وانتي معي احس اني ملكت الدنيا وما فيها ",
+            "ربي يحفظ لي هالعمر الي معاك ويكتب لك في سنتك الجديده كل فرح تتمنينه"
+        ];
+
+        const rosePositions = [
+            { top: '12%', left: '41%', color: '#d62246' }, // 1
+            { top: '16%', left: '26%', color: '#f85f73' }, // 2
+            { top: '16%', left: '56%', color: '#c01535' }, // 3
+            
+           
+            { top: '24%', left: '16%', color: '#ff758c' }, // 4
+            { top: '23%', left: '34%', color: '#d62246' }, // 5
+            { top: '23%', left: '49%', color: '#fa4252' }, // 6
+            { top: '24%', left: '67%', color: '#b01130' }, // 7
+            
+            { top: '32%', left: '11%', color: '#f85f73' }, // 8
+            { top: '32%', left: '26%', color: '#d62246' }, // 9
+            { top: '31%', left: '41%', color: '#ff8e9e' }, // 10
+            { top: '32%', left: '56%', color: '#c01535' }, // 11
+            { top: '32%', left: '72%', color: '#fa4252' }, // 12
+            
+            { top: '42%', left: '20%', color: '#d62246' }, // 13
+            { top: '41%', left: '35%', color: '#f85f73' }, // 14
+            { top: '41%', left: '49%', color: '#b01130' }, // 15
+            { top: '42%', left: '64%', color: '#ff758c' }, // 16
+
+            { top: '51%', left: '30%', color: '#fa4252' }, // 17
+            { top: '51%', left: '52%', color: '#d62246' }  // 18
+        ];
+
+        const rosesContainer = document.getElementById('rosesContainer');
+
+        function createRoseSVG(color, index) {
+            return `
+                <svg viewBox="0 0 100 100" style="width:100%; height:100%;">
+                    <defs>
+                        
+                        <radialGradient id="roseGrad-${index}" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fff" stop-opacity="0.3"/>
+                            <stop offset="40%" stop-color="${color}"/>
+                            <stop offset="100%" stop-color="#5a0010"/>
+                        </radialGradient>
+                        <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#559649" />
+                            <stop offset="100%" stop-color="#1b3f17" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M15 50 C10 30, 40 25, 45 45 C30 55, 20 60, 15 50 Z" fill="url(#leafGrad)" />
+                    <path d="M85 50 C90 30, 60 25, 55 45 C70 55, 80 60, 85 50 Z" fill="url(#leafGrad)" />
+                    <path d="M50 85 C30 90, 25 60, 45 55 C55 70, 60 80, 50 85 Z" fill="url(#leafGrad)" />
+                    
+                    <circle cx="50" cy="50" r="38" fill="url(#roseGrad-${index})" />
+                    <path d="M50 15 C25 15, 15 45, 50 48 C85 45, 75 15, 50 15 Z" fill="${color}" opacity="0.9" />
+                    <path d="M15 50 C15 25, 45 15, 48 50 C45 85, 15 75, 15 50 Z" fill="${color}" opacity="0.9" />
+                    <path d="M85 50 C85 25, 55 15, 52 50 C55 85, 85 75, 85 50 Z" fill="${color}" opacity="0.9" />
+                    <path d="M50 85 C25 85, 15 55, 50 52 C85 52, 75 85, 50 85 Z" fill="${color}" opacity="0.9" />
+                    
+                    <circle cx="50" cy="50" r="24" fill="#690013" />
+                    <circle cx="50" cy="50" r="22" fill="url(#roseGrad-${index})" />
+                    
+                    <path d="M42 42 C45 35, 55 35, 58 42 C60 48, 40 55, 50 58 C60 55, 40 48, 42 42 Z" fill="#40000a" />
+                </svg>
+            `;
+        }
+
+        rosePositions.forEach((pos, idx) => {
+            const roseItem = document.createElement('div');
+            roseItem.className = 'rose-item';
+            roseItem.style.top = pos.top;
+            roseItem.style.left = pos.left;
+            roseItem.style.zIndex = 10 + idx;
+
+            const randomRotation = Math.floor(Math.random() * 30) - 15;
+            roseItem.style.transform = `rotate(${randomRotation}deg)`;
+
+            roseItem.innerHTML = `
+                <div class="rose-svg-wrapper">
+                    ${createRoseSVG(pos.color, idx)}
+                    <div class="rose-number">${idx + 1}</div>
+                </div>
+            `;
+
+            roseItem.addEventListener('click', () => {
+                openFlower(idx, roseItem);
+            });
+
+            rosesContainer.appendChild(roseItem);
+        });
+
+        const canvas = document.getElementById('petalsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const petals = [];
+        const petalColors = ['#d62246', '#f85f73', '#ff8e9e', '#900c22'];
+
+        class Petal {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height;
+                this.size = Math.random() * 12 + 8;
+                this.speedY = Math.random() * 1.2 + 0.8;
+                this.speedX = Math.random() * 0.8 - 0.4;
+                this.angle = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 2 - 1;
+                this.color = petalColors[Math.floor(Math.random() * petalColors.length)];
+                this.opacity = Math.random() * 0.5 + 0.5;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.angle += this.rotationSpeed;
+
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.angle * Math.PI) / 180);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, this.size, this.size / 1.5, 0, 0, 2 * Math.PI);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 35; i++) {
+            petals.push(new Petal());
+        }
+
+        function animatePetals() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            petals.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animatePetals);
+        }
+        animatePetals();
+
+        const modal = document.getElementById('loveModal');
+        const messageContent = document.getElementById('messageContent');
+
+        function openFlower(index, element) {
+
+            messageContent.innerText = loveMessages[index];
+            modal.classList.add('active');
+            element.classList.add('read');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        function closeOnOverlay(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.rose-item') || e.target.closest('.close-card-btn')) return;
+
+            const sparkle = document.createElement('i');
+            sparkle.className = 'fa-solid fa-heart click-sparkle-heart';
+            sparkle.style.left = `${e.pageX}px`;
+            sparkle.style.top = `${e.pageY}px`;
+            
+            const randomRotate = Math.random() * 40 - 20;
+            sparkle.style.transform = `translate(-50%, -50%) rotate(${randomRotate}deg) scale(${Math.random() * 0.5 + 0.8})`;
+            
+            document.body.appendChild(sparkle);
+
+            setTimeout(() => {
+                sparkle.remove();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
